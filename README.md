@@ -55,6 +55,7 @@ also works; real env vars win). Pick the mode explicitly with `ESPO_CRM_AUTH_MOD
 | `ESPO_CRM_AUTH_USER` / `ESPO_CRM_AUTH_PASSWORD` | **`basic`:** a live user's username and password — a token is bootstrapped on demand (aliases: `ESPO_CRM_USERNAME` / `ESPO_CRM_PASSWORD`) |
 | `ESPO_CRM_SECRET_KEY` | `hmac` only: the API User's secret key |
 | `ESPO_CRM_WHERE_STYLE` | `auto` \| `where` \| `whereGroup` — pin the query encoding if a WAF blocks `where[...]` |
+| `ESPO_CRM_USER_AGENT` | Override the `user-agent` header (default `espocrm-axi/x.y (+https://github.com/brycehamrick/espocrm-axi)`) — try a browser UA if Imunify360 / mod_security rejects the default |
 | `ESPO_CRM_TIMEOUT_MS` | Request timeout (default 60000) |
 
 ### Which mode do I need?
@@ -327,6 +328,7 @@ into raw payloads; `--full` disables truncation. Empty results are explicit
 | `AUTH_REQUIRED ... needs ESPO_CRM_AUTH_PASSWORD` | `basic` mode with a stale stored token and no password to refresh it |
 | `email inbox` is empty but the UI shows mail | You are in `api-key` mode (API users have no inbox) — switch to `basic` |
 | `HTTP 500` with an empty body on list filters | A WAF is blocking `where[...]`; the client retries once with `whereGroup` — pin it with `ESPO_CRM_WHERE_STYLE=whereGroup` |
+| `403` / blocked with a mention of Imunify360, Cloudflare, or `error code: 1010` | The host's WAF is blocking the client's requests before EspoCRM sees them. Try a browser-shaped agent: `export ESPO_CRM_USER_AGENT="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"`. If that fails, ask the host to whitelist your IP for the API path — only they can lift an Imunify360 block |
 | ` EspoCRM ... failed: <smtp message>` after a send | The SMTP account refused the message; the record was kept as a Draft — fix the account and `email send <id> --confirm` |
 | Fresh sends from a team mailbox are not in the team folder | EspoCRM puts them in your Sent view; only replies inherit the folder, and the folder listing hides your own sent mail (use `email sent` / `email thread`) |
 

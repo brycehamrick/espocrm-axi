@@ -141,6 +141,8 @@ export function createEspoClient(config, deps = {}) {
         if (status === 403) {
             return new AxiError(`EspoCRM forbade ${where}: ${reason}`, "AUTH_REQUIRED", [
                 "The authenticated user's role lacks access to this scope/record, or a WAF blocked the request",
+                "If the body mentions Imunify360 / Cloudflare / error code 1010, the WAF blocked you before EspoCRM saw the request",
+                "Try a browser user agent: export ESPO_CRM_USER_AGENT=\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36\"",
                 "API Users need the scope enabled in their Role; inbox operations need the mailbox owner's token",
             ]);
         }
@@ -225,7 +227,10 @@ export function createEspoClient(config, deps = {}) {
                     "Retry, narrow the request, or raise ESPO_CRM_TIMEOUT_MS",
                 ]);
             }
-            throw new AxiError(`Network error reaching ${config.domain}: ${redact(String(error), secretsOf(config))}`, "NETWORK_ERROR", ["Check the hostname and your connection; a WAF may be blocking this client's IP or user agent"]);
+            throw new AxiError(`Network error reaching ${config.domain}: ${redact(String(error), secretsOf(config))}`, "NETWORK_ERROR", [
+                "Check the hostname and your connection; a WAF may be blocking this client's IP or user agent",
+                "Try a browser user agent: export ESPO_CRM_USER_AGENT=\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36\"",
+            ]);
         }
         const bodyText = await response.text().catch(() => "");
         if (!response.ok) {
